@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>এডমিন প্যানেল — শিমুলিয়া ইউনিয়ন পরিষদ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Admin Header -->
+  <header class="admin-header-bar">
+    <div class="admin-header-inner">
+      <div>
+        <h2 style="font-size:1.2rem;">🔐 এডমিন প্যানেল — শিমুলিয়া ইউনিয়ন পরিষদ</h2>
+        <div style="font-size:0.84rem;color:#c6e7da;">ফ্যামিলি কার্ড পোর্টাল নিয়ন্ত্রণ কেন্দ্র</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="index.html" class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5);text-decoration:none;padding:6px 12px;font-size:0.88rem;">পাবলিক সাইট</a>
+        <button type="button" id="logoutBtn" class="btn-danger" style="display:none;padding:6px 12px;font-size:0.88rem;">লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Login / First-time Setup -->
+    <section class="login-card" id="loginSection">
+      <h3 id="loginTitle" style="color:var(--gov-green-dark);margin-bottom:4px;">এডমিন লগইন</h3>
+      <p id="loginSubtitle" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:14px;">
+        তথ্য যাচাই হচ্ছে...
+      </p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="ghOwner">GitHub ইউজারনেম (Owner)</label>
+          <input type="text" id="ghOwner" class="form-control" placeholder="যেমন: ridoyhossain" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ghRepo">GitHub রিপোজিটরি নাম (Repo)</label>
+          <input type="text" id="ghRepo" class="form-control" placeholder="যেমন: shimulia-family-card" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ghToken">GitHub Fine-grained Token (চাবি)</label>
+          <input type="password" id="ghToken" class="form-control" placeholder="github_pat_..." required />
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;font-size:0.84rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="rememberToken" checked />
+            শুধু আমার এই ডিভাইসের ব্রাউজারে মনে রাখুন
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="adminPasswordInput">এডমিন পাসওয়ার্ড</label>
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="আপনার গোপন পাসওয়ার্ড লিখুন" required />
+        </div>
+
+        <div class="form-group" id="adminPasswordConfirmWrap" style="display:none;">
+          <label for="adminPasswordConfirm">পাসওয়ার্ড আবার লিখুন (নিশ্চিত করুন)</label>
+          <input type="password" id="adminPasswordConfirm" class="form-control" placeholder="একই পাসওয়ার্ড আবার লিখুন" />
+        </div>
+
+        <div id="loginError" style="color:var(--gov-red);font-size:0.9rem;margin-bottom:10px;display:none;"></div>
+
+        <button type="submit" id="loginBtn" class="btn-primary" style="width:100%;">প্রবেশ করুন</button>
+      </form>
+
+      <details style="margin-top:14px;font-size:0.85rem;color:var(--text-muted);">
+        <summary style="cursor:pointer;color:var(--gov-green-dark);font-weight:600;">GitHub Token কীভাবে বানাবেন? (সহজ নিয়ম)</summary>
+        <ol style="margin-top:8px;padding-left:18px;line-height:1.6;">
+          <li>GitHub-এ লগইন করে <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>-এ যান।</li>
+          <li><strong>Generate new token</strong> চাপুন।</li>
+          <li><strong>Repository access</strong>-এ <em>Only select repositories</em> থেকে আপনার এই রিপোজিটরি সিলেক্ট করুন।</li>
+          <li><strong>Permissions → Repository permissions → Contents</strong> অপশনে <strong>Read and write</strong> দিয়ে Generate করুন এবং কোডটি কপি করে এখানে দিন।</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="dashboardSection" style="display:none;">
+
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs" id="adminTabs">
+        <button type="button" class="tab-btn active" data-tab="popupTab">📢 পপআপ ও নোটিশ</button>
+        <button type="button" class="tab-btn" data-tab="addTab">➕ নতুন যুক্ত করুন</button>
+        <button type="button" class="tab-btn" data-tab="manageTab">✏️ তালিকা এডিট / ডিলিট</button>
+        <button type="button" class="tab-btn" data-tab="securityTab">🔑 পাসওয়ার্ড ও সেটিংস</button>
+      </div>
+
+      <!-- Tab 1: Popup & Notice -->
+      <div class="tab-panel active admin-card" id="popupTab">
+        <h3 style="color:var(--gov-green-dark);margin-bottom:12px;">পপআপ ও সাইটের নোটিশ নিয়ন্ত্রণ</h3>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="popupEnabled" />
+              <span>ওয়েবসাইট খোলার সাথে সাথে পপআপ চালু রাখুন</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="editPopupTitle">পপআপ শিরোনাম</label>
+            <input type="text" id="editPopupTitle" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editPopupMessage">পপআপের বিস্তারিত লেখা</label>
+            <textarea id="editPopupMessage" class="form-control" rows="4" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="editHeaderNotice">উপরের জরুরি নোটিশ ব্যানার (ফাঁকা রাখলে দেখাবে না)</label>
+            <textarea id="editHeaderNotice" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="editNotFoundMessage">তালিকায় নাম না পেলে যে লেখা দেখাবে</label>
+            <input type="text" id="editNotFoundMessage" class="form-control" required />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editFooterName">ফুটার সৌজন্যে নাম</label>
+              <input type="text" id="editFooterName" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="editFooterRole">পদবি / পরিচয়</label>
+              <input type="text" id="editFooterRole" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="editFooterUrl">ওয়েবসাইট লিংক</label>
+              <input type="url" id="editFooterUrl" class="form-control" />
+            </div>
+          </div>
+
+          <button type="submit" id="saveSettingsBtn" class="btn-primary">💾 পরিবর্তন সেভ ও লাইভ করুন</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Add New Beneficiary -->
+      <div class="tab-panel admin-card" id="addTab">
+        <h3 style="color:var(--gov-green-dark);margin-bottom:6px;">নতুন উপকারভোগী যোগ করুন (যেমন: ৮২৫–৮৯৯)</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+          পুরো মোবাইল বা MIS নম্বর দিলেও সেভ করার সময় নিরাপত্তার জন্য অটোমেটিক মাঝের অংক গোপন (<code>****</code>) হয়ে যাবে।
+        </p>
+
+        <form id="addPersonForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="addSerial">ক্রমিক নং *</label>
+              <input type="number" id="addSerial" class="form-control" placeholder="যেমন: 825" required />
+            </div>
+            <div class="form-group">
+              <label for="addName">নাম (বাংলায়) *</label>
+              <input type="text" id="addName" class="form-control" placeholder="যেমন: মোছাঃ আসমা খাতুন" required />
+            </div>
+            <div class="form-group">
+              <label for="addFather">পিতার নাম *</label>
+              <input type="text" id="addFather" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="addHusband">স্বামীর নাম</label>
+              <input type="text" id="addHusband" class="form-control" placeholder="না থাকলে ফাঁকা রাখুন" />
+            </div>
+            <div class="form-group">
+              <label for="addWard">ওয়ার্ড নং (১–৯) *</label>
+              <select id="addWard" class="form-control" required>
+                <option value="1">ওয়ার্ড ১</option>
+                <option value="2">ওয়ার্ড ২</option>
+                <option value="3">ওয়ার্ড ৩</option>
+                <option value="4">ওয়ার্ড ৪</option>
+                <option value="5">ওয়ার্ড ৫</option>
+                <option value="6">ওয়ার্ড ৬</option>
+                <option value="7">ওয়ার্ড ৭</option>
+                <option value="8">ওয়ার্ড ৮</option>
+                <option value="9">ওয়ার্ড ৯</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="addVillage">গ্রাম *</label>
+              <input type="text" id="addVillage" class="form-control" placeholder="যেমন: সিংঘরিয়া" required />
+            </div>
+            <div class="form-group">
+              <label for="addMobile">মোবাইল নম্বর</label>
+              <input type="text" id="addMobile" class="form-control" placeholder="01712345689 (অটো মাস্ক হবে)" />
+            </div>
+            <div class="form-group">
+              <label for="addMis">MIS নম্বর</label>
+              <input type="text" id="addMis" class="form-control" placeholder="245022123456 (অটো মাস্ক হবে)" />
+            </div>
+            <div class="form-group">
+              <label for="addTargetFile">কোন ফাইলে সেভ হবে?</label>
+              <select id="addTargetFile" class="form-control"></select>
+            </div>
+          </div>
+
+          <button type="submit" id="addPersonBtn" class="btn-primary">➕ নতুন তথ্য সেভ করুন</button>
+        </form>
+      </div>
+
+      <!-- Tab 3: Manage / Edit / Delete -->
+      <div class="tab-panel admin-card" id="manageTab">
+        <h3 style="color:var(--gov-green-dark);margin-bottom:10px;">তালিকা খুঁজুন, এডিট বা ডিলিট করুন</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input type="text" id="adminSearchInput" class="form-control" placeholder="নাম, ক্রমিক বা গ্রাম দিয়ে খুঁজুন..." />
+          <select id="adminWardFilter" class="form-control">
+            <option value="all">সকল ওয়ার্ড</option>
+            <option value="1">ওয়ার্ড ১</option>
+            <option value="2">ওয়ার্ড ২</option>
+            <option value="3">ওয়ার্ড ৩</option>
+            <option value="4">ওয়ার্ড ৪</option>
+            <option value="5">ওয়ার্ড ৫</option>
+            <option value="6">ওয়ার্ড ৬</option>
+            <option value="7">ওয়ার্ড ৭</option>
+            <option value="8">ওয়ার্ড ৮</option>
+            <option value="9">ওয়ার্ড ৯</option>
+          </select>
+        </div>
+
+        <div id="adminTableInfo" style="font-size:0.86rem;color:var(--text-muted);margin-bottom:8px;"></div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ক্রমিক</th>
+                <th>নাম</th>
+                <th>পিতা / স্বামী</th>
+                <th>ওয়ার্ড ও গ্রাম</th>
+                <th>মোবাইল ও MIS</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Security & Settings -->
+      <div class="tab-panel admin-card" id="securityTab">
+        <h3 style="color:var(--gov-green-dark);margin-bottom:12px;">পাসওয়ার্ড পরিবর্তন ও ডিভাইস সেটিংস</h3>
+        <form id="changePassForm" style="max-width:420px;">
+          <div class="form-group">
+            <label for="oldPass">বর্তমান পাসওয়ার্ড</label>
+            <input type="password" id="oldPass" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="newPass">নতুন পাসওয়ার্ড</label>
+            <input type="password" id="newPass" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="confirmNewPass">নতুন পাসওয়ার্ড আবার লিখুন</label>
+            <input type="password" id="confirmNewPass" class="form-control" required />
+          </div>
+          <button type="submit" class="btn-primary">🔑 পাসওয়ার্ড আপডেট করুন</button>
+        </form>
+
+        <hr style="margin:20px 0;border:none;border-top:1px solid var(--border-color);" />
+
+        <button type="button" id="clearLocalTokenBtn" class="btn-secondary">🗑️ এই ব্রাউজার থেকে সেভ করা GitHub Token মুছুন</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Edit Person Modal -->
+  <div class="modal-backdrop" id="editPersonModal">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ তথ্য এডিট করুন</h3>
+        <button type="button" id="cancelEditModalBtn" class="drawer-close">✕</button>
+      </div>
+      <form id="editPersonForm">
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+          <input type="hidden" id="editPersonFile" />
+          <input type="hidden" id="editPersonOldSerial" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editSerial">ক্রমিক নং</label>
+              <input type="number" id="editSerial" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="editWard">ওয়ার্ড (১–৯)</label>
+              <select id="editWard" class="form-control" required>
+                <option value="1">ওয়ার্ড ১</option>
+                <option value="2">ওয়ার্ড ২</option>
+                <option value="3">ওয়ার্ড ৩</option>
+                <option value="4">ওয়ার্ড ৪</option>
+                <option value="5">ওয়ার্ড ৫</option>
+                <option value="6">ওয়ার্ড ৬</option>
+                <option value="7">ওয়ার্ড ৭</option>
+                <option value="8">ওয়ার্ড ৮</option>
+                <option value="9">ওয়ার্ড ৯</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editName">নাম</label>
+              <input type="text" id="editName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="editFather">পিতার নাম</label>
+              <input type="text" id="editFather" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="editHusband">স্বামীর নাম</label>
+              <input type="text" id="editHusband" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="editVillage">গ্রাম</label>
+              <input type="text" id="editVillage" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="editMobile">মোবাইল</label>
+              <input type="text" id="editMobile" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="editMis">MIS নম্বর</label>
+              <input type="text" id="editMis" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" id="saveEditPersonBtn" class="btn-primary">💾 আপডেট সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
